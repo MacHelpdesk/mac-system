@@ -22,7 +22,7 @@ The probe SHALL compare the current boot time with the boot time stored by the p
 
 ### Requirement: Classify a reboot from the panic reports
 
-When the boot time changed, the probe SHALL look for files whose name ends in `.panic` and whose modification time is greater than the value of `--since`, in the reports folder and in its `Retired` subfolder. When it finds one it SHALL print `panic_report` followed by `found` and the path of the newest such file, and the verdict `self-reboot`. When both folders can be listed and hold no such file it SHALL print `panic_report` followed by `none` and the verdict `user-reboot`. The probe SHALL read modification times with a numeric format and SHALL NOT parse a date in the file name.
+When the boot time changed, the probe SHALL look for files whose name ends in `.panic` and whose modification time is greater than the value of `--since`, in the reports folder and in its `Retired` subfolder. When it finds one it SHALL print `panic_report` followed by `found` and the path of the newest such file, and the verdict `self-reboot`. When both folders can be listed and hold no such file it SHALL print `panic_report` followed by `none` and the verdict `user-reboot`. The probe SHALL read modification times with a numeric format and SHALL NOT parse a date in the file name. A file whose name starts with a dot counts as a panic report for the verdict, and when a file whose name does not start with a dot also qualifies, the probe SHALL print the path of the newest of those and not the path of the hidden file.
 
 #### Scenario: A panic report newer than the previous run exists
 
@@ -40,6 +40,15 @@ When the boot time changed, the probe SHALL look for files whose name ends in `.
 | `a.panic` (5000) and `Retired/b.panic` (6000) | 4000 | `found` with the path of `Retired/b.panic` | `self-reboot` |
 
 All rows use `--boot 2000 --previous-boot 1000`.
+
+##### Example: hidden file and named report
+
+| Reports folder content (modification time) | `--since` | `panic_report` record | `verdict` record |
+| ------------------------------------------ | --------- | --------------------- | ---------------- |
+| `.contents.panic` (5000) | 4000 | `found` with the path of `.contents.panic` | `self-reboot` |
+| `.contents.panic` (6000) and `Retired/b.panic` (5000) | 4000 | `found` with the path of `Retired/b.panic` | `self-reboot` |
+
+Both rows use `--boot 2000 --previous-boot 1000`.
 
 ### Requirement: Report an unreadable reports folder as undetermined
 

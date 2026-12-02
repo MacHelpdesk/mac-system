@@ -79,12 +79,17 @@ printf 'rebooted\tyes\n'
 # can_list DIR: the folder exists and its entries can be listed
 can_list() { [ -d "$1" ] && ls "$1" >/dev/null 2>&1; }
 
-# newest DIR PATTERN: print "<mtime><TAB><path>" of the newest regular file directly in
-# DIR whose name matches PATTERN and whose modification time is after SINCE; nothing when
-# there is none. find matches hidden files too, and stat prints the time as a number.
+# newest DIR PATTERN [named]: print "<mtime><TAB><path>" of the newest regular file directly
+# in DIR whose name matches PATTERN and whose modification time is after SINCE; nothing
+# when there is none. With "named", files whose name starts with a dot are left out.
+# find matches hidden files too, and stat prints the time as a number.
 newest() {
   find "$1" -maxdepth 1 -type f -name "$2" -exec stat -f '%m%t%N' {} + 2>/dev/null |
-    awk -F '\t' -v since="$SINCE" '$1 + 0 > since + 0 && $1 + 0 > best + 0 { best = $1; line = $0 } END { if (line != "") print line }'
+    awk -F '\t' -v since="$SINCE" -v named="${3:-}" '
+      { name = $2; sub(/.*\//, "", name) }
+      named == "named" && substr(name, 1, 1) == "." { next }
+      $1 + 0 > since + 0 && $1 + 0 > best + 0 { best = $1; line = $0 }
+      END { if (line != "") print line }'
 }
 
 if ! can_list "$DIR"; then
@@ -101,19 +106,25 @@ if [ -e "$DIR/Retired" ]; then
 $DIR/Retired"; else retired_blocked=1; fi
 fi
 
-best_time=0; best_path=""; reset_found=0
+best_time=0; best_path=""; hidden_path=""; reset_found=0
 old_ifs="$IFS"; IFS='
 '
 for folder in $folders; do
   IFS="$old_ifs"
-  hit="$(newest "$folder" '*.panic')"
+  # macOS leaves a hidden .contents.panic in the folder: a short list of the files of a
+  # panic, not the report. It counts as evidence, and a named report is preferred as the path.
+  hit="$(newest "$folder" '*.panic' named)"
   if [ -n "$hit" ]; then
     t="${hit%%	*}"; p="${hit#*	}"
     if [ "$t" -gt "$best_time" ]; then best_time="$t"; best_path="$p"; fi
+  elif [ -z "$hidden_path" ]; then
+    hit="$(newest "$folder" '*.panic')"
+    [ -n "$hit" ] && hidden_path="${hit#*	}"
   fi
   [ -n "$(newest "$folder" 'ResetCounter-*.diag')" ] && reset_found=1
 done
 IFS="$old_ifs"
+[ -n "$best_path" ] || best_path="$hidden_path"
 
 if [ -n "$best_path" ]; then
   printf 'panic_report\tfound\t%s\n' "$best_path"

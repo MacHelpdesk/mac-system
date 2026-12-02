@@ -93,11 +93,16 @@ run $REBOOTED --reports-dir "$D"
 eq "reset record and panic: reset_record" "reset_record${TAB}present" "$(rec reset_record)"
 eq "reset record and panic: verdict" "verdict${TAB}self-reboot" "$(rec verdict)"
 
-# Not spec examples.
-# A hidden file that ends in .panic counts: macOS leaves one in the reports folder.
+# spec-example: reboot-probe / hidden file and named report
 D="$(newdir hidden)"; mkfile "$D/.contents.panic" 5000
 run $REBOOTED --reports-dir "$D"
-eq "hidden panic file: verdict" "verdict${TAB}self-reboot" "$(rec verdict)"
+eq "hidden panic file alone: panic_report" "panic_report${TAB}found${TAB}$D/.contents.panic" "$(rec panic_report)"
+eq "hidden panic file alone: verdict" "verdict${TAB}self-reboot" "$(rec verdict)"
+D="$(newdir hidden2)"; mkfile "$D/.contents.panic" 6000; mkfile "$D/Retired/b.panic" 5000
+run $REBOOTED --reports-dir "$D"
+eq "hidden and named: the named report is the path" "panic_report${TAB}found${TAB}$D/Retired/b.panic" "$(rec panic_report)"
+eq "hidden and named: verdict" "verdict${TAB}self-reboot" "$(rec verdict)"
+# Not spec examples.
 # A file name with spaces is reported whole.
 D="$(newdir spaces)"; mkfile "$D/some report.panic" 5000
 run $REBOOTED --reports-dir "$D"
