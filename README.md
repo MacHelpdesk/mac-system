@@ -57,7 +57,9 @@
 | `StartCalendarInterval` 設成每 10 分鐘，醒著時照時刻執行 | 觀察到 | 臨時的背景程式在整 10 分鐘的時刻各執行一次 |
 | 睡眠結束後補跑一次；短暫喚醒時會不會執行 | 未驗證 | 依據只有系統手冊 `launchd.plist(5)` |
 | `kern.waketime` 在短暫喚醒時會不會變；`kern.boottime` 在睡眠、喚醒、時間校正前後會不會變 | 未驗證 | `kern.waketime` 與電源紀錄裡最後一次完整喚醒的時刻比對過一次，相符 |
-| `thermal-probe.sh` 讀這台機器的電源紀錄 | 已實測 | 讀一次約 6 秒；訊號、過熱緊急睡眠與另外兩種寫法（列為 related）都有出現 |
+| `thermal-probe.sh` 讀這台機器的電源紀錄 | 已實測 | 讀一次 6 到 13 秒，機器忙的時候比較慢，幾乎都花在 `pmset -g log` 本身（約 23 MB）；訊號、過熱緊急睡眠與另外兩種寫法（列為 related）都有出現 |
+| `system-watch.sh` 用這台機器真的輸入執行 | 已實測 | 第一次執行讀紀錄、記快照、不回報；之後沒有睡過也沒有重開時不讀紀錄，約 1 秒結束 |
+| `system-watch.sh` 預設的通知指令（標題與內文以參數傳給 `osascript`） | 觀察到一次 | 從終端機執行；系統紀錄顯示通知被呈現。從背景程式執行這個寫法還沒有驗證 |
 | 電源紀錄裡的三個固定字串在其他語言設定下是否相同 | 未驗證 | |
 | 另外兩種寫法（`Entering DarkWake state due to 'Thermal Emergency Sleep'`、原因是 `'Dark Wake Thermal Emergency'` 的睡眠）代表什麼 | 未驗證 | 只報筆數，不算過熱緊急睡眠 |
 | `reboot-probe.sh` 讀這台機器的診斷報告資料夾 | 已實測 | 那次 Mac 自己重開之後，判定為 self-reboot |

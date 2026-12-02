@@ -222,5 +222,35 @@ wrun "$CONF" MAC_SYSTEM_NOW=9000 MAC_SYSTEM_WAKE=3000
 eq "no lock: the run proceeds" "9000" "$(sget "$CONF" last_run)"
 yes "no lock: the lock is removed" '[ ! -e "$CONF/lock" ]'
 
+# Not spec examples: cases the examples do not list.
+# The first read of the log fails; a later read succeeds. What is in the log then is still
+# from before the agent could read it, so it is stored as reported, not announced.
+fresh; wrun "$CONF" MAC_SYSTEM_POWER_LOG="$FX/power-log-prose.txt"
+eq "failed first read: nothing is stored as reported yet" "" "$(sget "$CONF" last_reported_sleep)"
+wrun "$CONF" MAC_SYSTEM_NOW=9000 MAC_SYSTEM_WAKE=3000 MAC_SYSTEM_POWER_LOG="$FX/power-log-signal-and-sleep.txt"
+eq "first successful read: pending report" "absent" "$(pending "$CONF")"
+eq "first successful read: stored as reported" "978307280" "$(sget "$CONF" last_reported_sleep)"
+# The pending report cannot be written: the event is not marked as reported, the
+# notification is not sent, and the next run reports it.
+base; mkdir "$CONF/pending-report"
+wrun "$CONF" MAC_SYSTEM_NOW=9000 MAC_SYSTEM_WAKE=3000 MAC_SYSTEM_POWER_LOG="$FX/power-log-signal-and-sleep.txt"
+eq "unwritable pending report: the event is not marked as reported" "0" "$(sget "$CONF" last_reported_sleep)"
+eq "unwritable pending report: notification" "no" "$(called "$CONF")"
+eq "unwritable pending report: notify_status" "failed" "$(sget "$CONF" notify_status)"
+eq "unwritable pending report: exit" "0" "$RC"
+rmdir "$CONF/pending-report"
+wrun "$CONF" MAC_SYSTEM_NOW=9600 MAC_SYSTEM_WAKE=3100 MAC_SYSTEM_POWER_LOG="$FX/power-log-signal-and-sleep.txt"
+yes "unwritable pending report: the next run reports the event" 'grep -q "1 次過熱緊急睡眠" "$CONF/pending-report" 2>/dev/null'
+# A thermal emergency sleep and a self-reboot in the same run: two lines, one notification.
+base; wrun "$CONF" MAC_SYSTEM_NOW=9000 MAC_SYSTEM_BOOT=8000 MAC_SYSTEM_WAKE=8000 MAC_SYSTEM_REPORTS_DIR="$PANIC" MAC_SYSTEM_POWER_LOG="$FX/power-log-signal-and-sleep.txt"
+eq "sleep and reboot together: two lines" "2" "$(grep -c . "$CONF/pending-report" 2>/dev/null)"
+eq "sleep and reboot together: one notification" "3" "$(grep -c . "$CONF/calls" 2>/dev/null)"
+# The same self-reboot is not reported again when the wake time changes later.
+rm -f "$CONF/pending-report" "$CONF/calls"
+wrun "$CONF" MAC_SYSTEM_NOW=9600 MAC_SYSTEM_BOOT=8000 MAC_SYSTEM_WAKE=8100 MAC_SYSTEM_REPORTS_DIR="$PANIC" MAC_SYSTEM_POWER_LOG="$FX/power-log-signal-and-sleep.txt"
+eq "same boot later: pending report" "absent" "$(pending "$CONF")"
+# The state file is replaced in one step: no temporary file is left behind.
+eq "no temporary state file is left" "0" "$(ls "$CONF" | grep -c 'tmp')"
+
 echo "test_system_watch: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
