@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+*.tmp
+*~
+.remember/
+.claude/.idd/tree-lock
+
+# Personal settings and records never belong in this repository.
+# They live in ~/.config/mac-system/; see README.md.
+records/
+*.local.json
+*.local.tsv
+*.panic
+*.ips
+*.diag

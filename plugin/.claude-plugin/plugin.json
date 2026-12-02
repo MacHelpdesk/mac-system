@@ -1,0 +1,19 @@
+{
+  "name": "mac-system",
+  "version": "0.0.1",
+  "description": "系統記了過熱緊急訊號、或 Mac 自己重開之後，說明發生了什麼：背景記下過熱緊急訊號與過熱緊急睡眠，在開蓋或重開後回報；重開之後判讀 panic 報告與重開原因。不量溫度。設計中，尚未有可用的 skill（MacHelpdesk/mac-helpdesk#19）。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "macos",
+    "thermal",
+    "sleep",
+    "panic",
+    "reboot",
+    "launchd",
+    "power",
+    "troubleshooting"
+  ]
+}
