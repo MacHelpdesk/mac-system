@@ -35,7 +35,12 @@ MacHelpdesk 系列的系統事件工具。整個系列共用的規則（公開 r
 
 ## 狀態
 
-設計中，還沒有可用的 skill、腳本或背景 agent。需求、決定與診斷在 MacHelpdesk/mac-helpdesk#19，這個 repo 用 #2 追蹤。`spectra-discuss` 已定案；規格提案在 `docs/spectra/changes/idd-2-thermal-report-and-reboot-diagnose/`（proposal、design、specs、tasks），還沒有實作。下一步是照 tasks 的第 1 組在實機驗證四件事，再往下做；驗證結果與提案不符時，先用 `/spectra-ingest` 改提案。
+實作中，還不能使用。需求、決定與診斷在 MacHelpdesk/mac-helpdesk#19，這個 repo 用 #2 追蹤，規格與 tasks 在 `docs/spectra/changes/idd-2-thermal-report-and-reboot-diagnose/`。
+
+- 已有並有測試：`plugin/scripts/thermal-probe.sh`、`reboot-probe.sh`、`system-watch.sh`（背景程式的單次執行）。
+- 還沒有：安裝程式 `install-system-watch.sh`（task 4.3）與三個 skill（task 5.2）。`tests/test_skills.sh` 是先寫的測試，skill 寫出來之前會失敗。
+- 被擋住的原因：task 1.2 要一次闔蓋 30 分鐘以上的睡眠，才能確認排程在喚醒後會不會補跑；4.3 之後的 task 都排在它後面。task 1.3 要兩次正常重開的重開紀錄來對照，它不擋其他 task。
+- 驗證結果與提案不符時，先用 `/spectra-ingest` 改提案，再寫程式。目前觀察到與沒驗證的，列在 README 的「驗證到哪裡」。
 
 ## 第一版的範圍
 

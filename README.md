@@ -4,7 +4,7 @@
 
 與 [`mac-resource-diagnose`](https://github.com/MacHelpdesk/mac-resource-diagnose)、[`mac-disk-space`](https://github.com/MacHelpdesk/mac-disk-space) 同一個系列：先量測，再判讀，最後才動手。
 
-> **狀態：設計中（v0.0.1）。** 這個 repo 目前只有骨架，還沒有可用的 skill、腳本或背景程式。需求、決定與診斷記在 [MacHelpdesk/mac-helpdesk#19](https://github.com/MacHelpdesk/mac-helpdesk/issues/19)，規格提案在 `docs/spectra/changes/`。
+> **狀態：實作中，還不能使用（v0.0.1）。** 讀電源紀錄、判定重開、背景程式單次執行的三支腳本已經寫好並有測試；安裝程式與 skill 還沒有。需求、決定與診斷記在 [MacHelpdesk/mac-helpdesk#19](https://github.com/MacHelpdesk/mac-helpdesk/issues/19)，規格提案在 `docs/spectra/changes/`。
 
 ## 第一版的範圍是封閉的
 
@@ -34,7 +34,7 @@
 | 重開之後跑 `pmset -g therm`，看不出剛才發生過什麼 | 這個指令在重開後沒有紀錄；過熱緊急訊號與緊急睡眠記在 `pmset -g log` |
 | 以為是第一次發生 | `pmset -g log` 保留的那幾天裡，同樣的訊號已經出現過多次，都在睡眠中被短暫喚醒的時候 |
 
-## 預計的做法（尚未實作）
+## 做法（實作中）
 
 - **背景記錄**：一個 launchd agent 記下過熱緊急訊號與過熱緊急睡眠。
 - **事後回報**：你下次開蓋或重開之後通知你。訊號出現時螢幕是關的，那個當下的通知沒有人看得到。
@@ -54,7 +54,7 @@
 | Script Editor 從沒發過通知的 Mac 上，第一次會不會先要求允許 | 未驗證 | 測試的機器上 Script Editor 已經可以發通知 |
 | 專注模式開著時，這則通知會不會出現 | 未驗證 | |
 | 載入背景程式時，系統自己也跳一則「背景項目」的通知 | 觀察到一次 | 載入的同一時間，系統紀錄裡有一則背景項目的通知被呈現。只看到同時出現，沒有驗證因果 |
-| `StartCalendarInterval` 設成每 10 分鐘，醒著時照時刻執行 | 觀察到 | 臨時的背景程式在整 10 分鐘的時刻各執行一次 |
+| `StartCalendarInterval` 設成每 10 分鐘，醒著時照時刻執行 | 觀察到兩次 | 臨時的背景程式在連續兩個整 10 分鐘的時刻各執行一次 |
 | 睡眠結束後補跑一次；短暫喚醒時會不會執行 | 未驗證 | 依據只有系統手冊 `launchd.plist(5)` |
 | `kern.waketime` 在短暫喚醒時會不會變；`kern.boottime` 在睡眠、喚醒、時間校正前後會不會變 | 未驗證 | `kern.waketime` 與電源紀錄裡最後一次完整喚醒的時刻比對過一次，相符 |
 | `thermal-probe.sh` 讀這台機器的電源紀錄 | 已實測 | 讀一次 6 到 13 秒，機器忙的時候比較慢，幾乎都花在 `pmset -g log` 本身（約 23 MB）；訊號、過熱緊急睡眠與另外兩種寫法（列為 related）都有出現 |
