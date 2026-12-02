@@ -1,10 +1,41 @@
+<!-- SPECTRA:START v1.3.0 -->
+
+# Spectra Instructions
+
+This project uses Spectra for Spec-Driven Development(SDD). Specs live in `docs/spectra/specs/`, change proposals in `docs/spectra/changes/`.
+
+## Skills
+
+Each `/spectra-*` skill carries its own trigger description; these are the groups:
+
+- Shape and plan → `/spectra-discuss`, `/spectra-propose`
+- Continue tasks for an identified change → `/spectra-apply`
+- Update requirements or plans for an identified change → `/spectra-ingest`
+- Quality gate → `/spectra-verify`, `/spectra-review`, `/spectra-analyze`, `/spectra-audit`, `/spectra-drift`, `/spectra-debug`
+- Finish → `/spectra-archive`, `/spectra-commit`
+
+Explicit skill invocation takes precedence. Apply existing authorization within its unchanged scope.
+
+## Workflow
+
+discuss? → propose → apply ⇄ ingest → verify / review → archive
+
+- `discuss` is optional — skip if requirements are clear
+- Requirements change mid-work? Plan mode → `ingest` → resume `apply`
+
+## Parked Changes
+
+Changes can be parked（暫存）— temporarily moved out of `docs/spectra/changes/`. Parked changes won't appear in `spectra list` but can be found with `spectra list --parked`. To restore: `spectra unpark <name>`. The `/spectra-apply` and `/spectra-ingest` skills disclose parking and restore when the named operation is already explicitly requested; respect a known refusal, otherwise ask for missing authorization.
+
+<!-- SPECTRA:END -->
+
 # CLAUDE.md
 
 MacHelpdesk 系列的系統事件工具。整個系列共用的規則（公開 repo 不寫任何人的環境、只寫實測過的行為、會改設定的動作寫明界線、`/bin/bash` 3.2 相容、Git 流程）在 umbrella repo `MacHelpdesk/mac-helpdesk` 的 CLAUDE.md，這裡不重抄。
 
 ## 狀態
 
-設計中。需求、決定與診斷在 MacHelpdesk/mac-helpdesk#19。下一步是 `spectra-discuss`，不要在 discuss 定案前寫 skill、腳本或背景 agent。
+設計中，還沒有可用的 skill、腳本或背景 agent。需求、決定與診斷在 MacHelpdesk/mac-helpdesk#19，這個 repo 用 #2 追蹤。`spectra-discuss` 已定案；規格提案在 `docs/spectra/changes/idd-2-thermal-report-and-reboot-diagnose/`（proposal、design、specs、tasks），還沒有實作。下一步是照 tasks 的第 1 組在實機驗證四件事，再往下做；驗證結果與提案不符時，先用 `/spectra-ingest` 改提案。
 
 ## 第一版的範圍
 

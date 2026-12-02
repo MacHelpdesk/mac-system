@@ -4,7 +4,7 @@
 
 與 [`mac-resource-diagnose`](https://github.com/MacHelpdesk/mac-resource-diagnose)、[`mac-disk-space`](https://github.com/MacHelpdesk/mac-disk-space) 同一個系列：先量測，再判讀，最後才動手。
 
-> **狀態：設計中（v0.0.1）。** 這個 repo 目前只有骨架，還沒有可用的 skill、腳本或背景程式。需求、決定與診斷記在 [MacHelpdesk/mac-helpdesk#19](https://github.com/MacHelpdesk/mac-helpdesk/issues/19)。
+> **狀態：設計中（v0.0.1）。** 這個 repo 目前只有骨架，還沒有可用的 skill、腳本或背景程式。需求、決定與診斷記在 [MacHelpdesk/mac-helpdesk#19](https://github.com/MacHelpdesk/mac-helpdesk/issues/19)，規格提案在 `docs/spectra/changes/`。
 
 ## 第一版的範圍是封閉的
 
@@ -39,7 +39,8 @@
 - **背景記錄**：一個 launchd agent 記下過熱緊急訊號與過熱緊急睡眠。
 - **事後回報**：你下次開蓋或重開之後通知你。訊號出現時螢幕是關的，那個當下的通知沒有人看得到。
 - **判讀**：skill 說明睡眠期間發生了什麼；Mac 自己重開之後，說明重開原因。
-- **界線**：通知、寫紀錄、量出最吃資源的程序直接做；結束或暫停程序一律先問。
+- **回報只在有後果時發**：系統進入過熱緊急睡眠，或 Mac 自己重開。被系統忽略的訊號只記錄。
+- **界線**：讀紀錄與報告、量程序、寫自己的紀錄、發通知直接做；安裝或移除背景程式先問；結束或暫停程序、改電源設定、刪報告、上傳紀錄都不做。要結束程序時轉給 `mac-resource-diagnose` 的 `cpu-fix`。
 
 每一項在實機跑過之前，都不會標成已實測。
 

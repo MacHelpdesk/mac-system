@@ -13,3 +13,10 @@ records/
 *.panic
 *.ips
 *.diag
+
+# Spectra app data
+.spectra/
+
+# IDD per-machine config
+.claude/.idd/
+docs/spectra/.vector-search.db*
